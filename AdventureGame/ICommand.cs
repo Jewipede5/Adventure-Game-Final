@@ -4,6 +4,7 @@ public interface ICommand
 {
 	public const string LOOK = "LOOK";
 	public const string GO = "GO";
+	public const string OPEN = "OPEN";
 	public const string TAKE = "TAKE";
 	public const string USE = "USE";
 	public const string DROP = "DROP";
