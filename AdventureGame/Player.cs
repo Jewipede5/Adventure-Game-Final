@@ -6,6 +6,12 @@ public class Player
 {
 	public Room CurrentRoom { get; private set; }
 
+	public string? ReturnDirection { get; private set; }
+
+	private readonly List<Item> _inventory = new List<Item>();
+
+	public IReadOnlyList<Item> Inventory => _inventory.AsReadOnly();
+
 	public Player(Room startingRoom)
 	{
 		CurrentRoom = startingRoom ?? throw new ArgumentNullException(nameof(startingRoom));
@@ -27,8 +33,44 @@ public class Player
 			return false;
 		}
 
+		ReturnDirection = Room.GetReciprocalDirection(direction);
+
 		CurrentRoom = destination;
 		message = $"You move {direction} to {CurrentRoom.Name}.";
+		return true;
+	}
+
+	public bool TryTake(string itemName, out string message)
+	{
+		Item? item = CurrentRoom.FindItem(itemName);
+
+		if (item is null)
+		{
+			message = $"There is no {itemName} in {CurrentRoom.Name}.";
+			return false;
+		}
+
+		CurrentRoom.RemoveItem(item);
+		_inventory.Add(item);
+		message = $"You take the {item.Name}.";
+		return true;
+	}
+
+	public bool TryDrop(string itemName, out string message)
+	{
+		int matchIndex = _inventory.FindIndex(item =>
+			string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
+
+		if (matchIndex < 0)
+		{
+			message = $"You are not carrying {itemName}.";
+			return false;
+		}
+
+		Item item = _inventory[matchIndex];
+		CurrentRoom.PlaceItem(item);
+		_inventory.RemoveAt(matchIndex);
+		message = $"You drop the {item.Name}.";
 		return true;
 	}
 }
