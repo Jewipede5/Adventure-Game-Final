@@ -48,6 +48,9 @@ public class Program
 		Lamp lamp = new Lamp("Lamp", "A sturdy oil lamp with a metal switch.");
 		Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
 		Item ironKey = new Item("Iron Key", "A cold iron key with a square bow.");
+		Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
+		Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
+		TreasureChest chest = new TreasureChest("Treasure Chest", chestKey, treasure);
 		Door ironDoor = new Door("Iron Door", ironKey);
 		Weapon weapon = new Weapon("Weapon", "A balanced sword suited to fighting a Goblin.");
 		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
@@ -65,9 +68,11 @@ public class Program
 		gallery.PlaceItem(lamp);
 		storage.PlaceItem(weapon);
 		workshop.PlaceItem(potion);
+		innerHall.PlaceItem(chestKey);
+		innerHall.PlaceChest(chest);
 
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
-		storage.PlaceLever(lever);
+		storage.PlaceInteractable(lever);
 
 		Player player = new Player(entrance);
 
@@ -83,7 +88,7 @@ public class Program
 			new InteractCommand()
 		};
 
-		Console.WriteLine("Adventure Game — Specialized Item Use");
+		Console.WriteLine("Adventure Game");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " + $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " + $"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 
 		Program.ShowRoom(player);
@@ -156,6 +161,12 @@ public class Program
 				break;
 			}
 
+			if (player.Carries(treasure))
+			{
+				Console.WriteLine("You recovered the Treasure. Victory!");
+				break;
+			}
+
 		}
 
 	}
@@ -200,15 +211,20 @@ public class Program
 			}
 		}
 
-		foreach (Lever lever in room.Levers)
+		foreach (IInteractable interactable in room.Interactables)
 		{
-			string state = lever.IsActivated ? "activated" : "inactive";
-			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+			Console.WriteLine($"  Mechanism: {interactable.Name} ({interactable.Status})");
 		}
 
 		foreach (Goblin goblin in room.Goblins)
 		{
 			Console.WriteLine($"  Creature: {goblin.Name}");
+		}
+
+		if (room.Chest is TreasureChest chest)
+		{
+			string state = chest.IsOpen ? "open" : chest.IsLocked ? "locked" : "closed";
+			Console.WriteLine($"  Container: {chest.Name} ({state})");
 		}
 
 	}
