@@ -38,10 +38,12 @@ public class Program
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
 		Room archive = new Room("Archive", "An archive whose shelves hold dust-covered chronicles.", false);
 		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
+		Room innerHall = new Room("Inner Hall", "A quiet hall behind the workshop.");
 
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(EAST, storage);
 		gallery.Connect(NORTH, archive);
+		workshop.Connect(EAST, innerHall);
 
 		Lamp lamp = new Lamp("Lamp", "A sturdy oil lamp with a metal switch.");
 		Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
@@ -50,6 +52,9 @@ public class Program
 		gallery.AttachDoor(EAST, ironDoor);
 		Item copperRing = new Item("Copper Ring", "A small ring with a dull copper finish.");
 		Item brassToken = new Item("Brass Token", "A square brass token etched with a small tower.");
+
+		Goblin goblin = new Goblin("Goblin", EAST);
+		workshop.PlaceGoblin(goblin);
 
 		gallery.PlaceItem(oldCoin);
 		gallery.PlaceItem(copperRing);
@@ -74,7 +79,7 @@ public class Program
 			new InteractCommand()
 		};
 
-		Console.WriteLine("Adventure Game — Levers and Passages");
+		Console.WriteLine("Adventure Game — The Goblin Encounter");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " + $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " + $"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 
 		Program.ShowRoom(player);
@@ -120,6 +125,7 @@ public class Program
 				continue;
 			}
 
+			bool interrupted = false;
 			if (!HasLight(player))
 			{
 				bool safeRetreat = verb == GO && target == player.ReturnDirection;
@@ -129,10 +135,21 @@ public class Program
 				{
 					Console.WriteLine(selected.DescribeInterruptedAttempt());
 					Console.WriteLine("A Grue devours you. You have been defeated.");
-					break;
+					player.Defeat();
+					interrupted = true;
 				}
 			}
-			selected.Execute(player, target);
+
+			if (!interrupted)
+			{
+				selected.Execute(player, target);
+			}
+
+			if (player.IsDefeated)
+			{
+				break;
+			}
+
 		}
 
 	}
@@ -181,6 +198,11 @@ public class Program
 		{
 			string state = lever.IsActivated ? "activated" : "inactive";
 			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+		}
+
+		foreach (Goblin goblin in room.Goblins)
+		{
+			Console.WriteLine($"  Creature: {goblin.Name}");
 		}
 
 	}
