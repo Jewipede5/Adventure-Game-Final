@@ -49,6 +49,8 @@ public class Program
 		Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
 		Item ironKey = new Item("Iron Key", "A cold iron key with a square bow.");
 		Door ironDoor = new Door("Iron Door", ironKey);
+		Weapon weapon = new Weapon("Weapon", "A balanced sword suited to fighting a Goblin.");
+		Potion potion = new Potion("Potion", "A small vial of restorative medicine.");
 		gallery.AttachDoor(EAST, ironDoor);
 		Item copperRing = new Item("Copper Ring", "A small ring with a dull copper finish.");
 		Item brassToken = new Item("Brass Token", "A square brass token etched with a small tower.");
@@ -61,6 +63,8 @@ public class Program
 		archive.PlaceItem(brassToken);
 		archive.PlaceItem(ironKey);
 		gallery.PlaceItem(lamp);
+		storage.PlaceItem(weapon);
+		workshop.PlaceItem(potion);
 
 		Lever lever = new Lever("Lever", storage, workshop, NORTH);
 		storage.PlaceLever(lever);
@@ -79,7 +83,7 @@ public class Program
 			new InteractCommand()
 		};
 
-		Console.WriteLine("Adventure Game — The Goblin Encounter");
+		Console.WriteLine("Adventure Game — Specialized Item Use");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " + $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " + $"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 
 		Program.ShowRoom(player);
@@ -129,7 +133,9 @@ public class Program
 			if (!HasLight(player))
 			{
 				bool safeRetreat = verb == GO && target == player.ReturnDirection;
-				bool safeLampReactivation = verb == USE && player.FindItem(target) is Lamp p_lamp && !p_lamp.IsOn;
+				bool safeLampReactivation = verb == USE &&
+				UseCommand.TryParseArguments(target, out string itemName, out string? targetName) &&
+				targetName is null && player.FindItem(itemName) is Lamp p_lamp && !p_lamp.IsOn;
 
 				if (!safeRetreat && !safeLampReactivation)
 				{
