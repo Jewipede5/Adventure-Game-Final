@@ -29,7 +29,7 @@ collects items, with the intent to collect treasure to achieve victory
 Clone the GitHub repo:
 
 '''bash
-INSERT CLONE HERE
+git clone https://github.com/Jewipede5/Adventure-Game-Final.git
 '''
 
 Navigate into the repo:
