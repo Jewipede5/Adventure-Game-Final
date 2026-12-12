@@ -53,7 +53,9 @@ dotnet Build AdventureGame.sln
 ## Run game
 
 '''bash
-dotnet run --project src/AdventureGame/AdventureGame.csproj
+cd src
+cd AdventureGame
+dotnet run 
 '''
 
 ## Run Tests
