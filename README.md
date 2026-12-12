@@ -53,7 +53,6 @@ dotnet Build AdventureGame.sln
 ## Run game
 
 '''bash
-cd src
 cd AdventureGame
 dotnet run 
 '''
